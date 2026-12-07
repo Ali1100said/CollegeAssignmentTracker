@@ -10,10 +10,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.collegetracker.service.CourseService;
+
 @WebServlet("/courses")
 public class CourseServlet extends HttpServlet {
 
-    private final CourseDao courseDao = new CourseDao();
+    private final CourseService courseService = new CourseService();
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -24,7 +26,8 @@ public class CourseServlet extends HttpServlet {
 
         if (session == null ||
             session.getAttribute("studentId") == null) {
-            response.sendRedirect("index.jsp");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication required.");
             return;
         }
 
@@ -42,13 +45,7 @@ public class CourseServlet extends HttpServlet {
             if ("add".equals(action)) {
 
                 String name = request.getParameter("courseName");
-                if (name == null || name.isBlank()
-                        || name.length() > 150) {
-                    response.sendError(400, "Invalid course name.");
-                    return;
-                }
-
-                courseDao.add(studentId, name.trim());
+                courseService.add(studentId, name);
 
             } else if ("edit".equals(action)) {
 
@@ -56,13 +53,7 @@ public class CourseServlet extends HttpServlet {
                     request.getParameter("courseId"));
                 String name = request.getParameter("courseName");
 
-                if (name == null || name.isBlank()
-                        || name.length() > 150) {
-                    response.sendError(400, "Invalid course name.");
-                    return;
-                }
-
-                if (!courseDao.update(studentId, courseId, name.trim())) {
+                if (!courseService.update(studentId, courseId, name)) {
                     response.sendError(403, "Course not found.");
                     return;
                 }
@@ -72,7 +63,7 @@ public class CourseServlet extends HttpServlet {
                 int courseId = Integer.parseInt(
                     request.getParameter("courseId"));
 
-                if (!courseDao.delete(studentId, courseId)) {
+                if (!courseService.delete(studentId, courseId)) {
                     response.sendError(403, "Course not found.");
                     return;
                 }

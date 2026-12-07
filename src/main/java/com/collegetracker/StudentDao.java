@@ -6,11 +6,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 
+import com.collegetracker.model.LoginRecord;
+import com.collegetracker.model.StudentProfile;
+
 public class StudentDao {
 
-    public record Profile(String fullName, String email) {}
-
-    public Profile findProfile(int studentId) throws SQLException {
+    public StudentProfile findProfile(int studentId) throws SQLException {
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(
                  "SELECT full_name, email FROM students WHERE id = ?")) {
@@ -19,10 +20,10 @@ public class StudentDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 if (!rs.next()) {
-                    return new Profile("", "");
+                    return new StudentProfile("", "");
                 }
 
-                return new Profile(
+                return new StudentProfile(
                     valueOrEmpty(rs.getString("full_name")),
                     valueOrEmpty(rs.getString("email"))
                 );
@@ -72,9 +73,6 @@ public class StudentDao {
             stmt.executeUpdate();
         }
     }
-
-    public record LoginRecord(int id, String passwordHash, String email,
-                              boolean emailVerified) {}
 
     public LoginRecord findLogin(String username) throws SQLException {
         try (Connection conn = Database.getConnection();
@@ -140,6 +138,20 @@ public class StudentDao {
             stmt.setString(1, passwordHash);
             stmt.setString(2, email);
             stmt.setString(3, tokenHash);
+            return stmt.executeUpdate() == 1;
+        }
+    }
+
+    public boolean updatePasswordHash(int studentId, String expectedHash,
+                                      String replacementHash)
+            throws SQLException {
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "UPDATE students SET password_hash = ? " +
+                 "WHERE id = ? AND password_hash = ?")) {
+            stmt.setString(1, replacementHash);
+            stmt.setInt(2, studentId);
+            stmt.setString(3, expectedHash);
             return stmt.executeUpdate() == 1;
         }
     }

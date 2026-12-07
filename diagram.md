@@ -2,16 +2,9 @@
 
 ```mermaid
 classDiagram
-    class Student {
-        +int id
-        +String username
-        +String passwordHash
-    }
-
     class Course {
         +int id
-        +int studentId
-        +String courseName
+        +String name
     }
 
     class Assignment {
@@ -36,13 +29,16 @@ classDiagram
     class TitleSortStrategy
     class CompletionSortStrategy
 
-    Student "1" --> "0..*" Course : owns
     Course "1" --> "0..*" Assignment : contains
-    DashboardFacade --> Student : loads profile
+    DashboardFacade --> StudentProfile : loads profile
     DashboardFacade --> Course : loads courses
     DashboardFacade --> Assignment : loads assignments
     DashboardFacade --> AssignmentSortStrategy : selects
     AssignmentSortStrategy <|.. DueDateSortStrategy
     AssignmentSortStrategy <|.. TitleSortStrategy
     AssignmentSortStrategy <|.. CompletionSortStrategy
+    AuthService --> PasswordHasher : hashes and migrates
+    CourseService --> CourseDao
+    AssignmentService --> AssignmentDao
+    ProfileService --> StudentDao
 ```

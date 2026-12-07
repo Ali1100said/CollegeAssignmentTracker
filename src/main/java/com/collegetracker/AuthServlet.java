@@ -11,6 +11,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.collegetracker.model.LoginRecord;
+
 @WebServlet("/auth")
 public class AuthServlet extends HttpServlet {
     private final AuthService authService = new AuthService();
@@ -41,6 +43,8 @@ public class AuthServlet extends HttpServlet {
                 case "reset" -> reset(request, response);
                 default -> response.sendError(400, "Invalid action.");
             }
+        } catch (IllegalArgumentException e) {
+            response.sendError(400, e.getMessage());
         } catch (MessagingException e) {
             response.sendError(503,
                 "Email delivery is unavailable. Check SMTP configuration and try again.");
@@ -71,7 +75,7 @@ public class AuthServlet extends HttpServlet {
             response.sendError(400, "Username and password required.");
             return;
         }
-        StudentDao.LoginRecord record =
+        LoginRecord record =
             authService.authenticate(username, password);
         if (record == null) {
             response.sendRedirect("index.jsp?error=login");

@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import com.collegetracker.AssignmentDao.AssignmentView;
+import com.collegetracker.model.Assignment;
 import com.collegetracker.strategy.AssignmentSortingService;
 
 class AssignmentSortingStrategyTest {
@@ -15,7 +15,7 @@ class AssignmentSortingStrategyTest {
 
     @Test
     void dueDateSortPlacesNullDatesLastAndUsesTitleForTies() {
-        List<AssignmentView> result = sorting.sort(List.of(
+        List<Assignment> result = sorting.sort(List.of(
                 assignment(1, "Undated", null, false),
                 assignment(2, "Zulu", "2026-12-01", false),
                 assignment(3, "alpha", "2026-12-01", true),
@@ -27,7 +27,7 @@ class AssignmentSortingStrategyTest {
 
     @Test
     void titleSortIsCaseInsensitiveAndUsesDateThenIdForTies() {
-        List<AssignmentView> result = sorting.sort(List.of(
+        List<Assignment> result = sorting.sort(List.of(
                 assignment(3, "Beta", null, false),
                 assignment(2, "alpha", "2026-12-02", false),
                 assignment(1, "Alpha", "2026-12-01", true)),
@@ -38,7 +38,7 @@ class AssignmentSortingStrategyTest {
 
     @Test
     void completionSortKeepsPendingBeforeCompleted() {
-        List<AssignmentView> result = sorting.sort(List.of(
+        List<Assignment> result = sorting.sort(List.of(
                 assignment(1, "Done", "2026-11-20", true),
                 assignment(2, "Pending", "2026-12-01", false)),
                 "completion").assignments();
@@ -65,13 +65,13 @@ class AssignmentSortingStrategyTest {
         assertEquals(List.of(1), ids(result.assignments()));
     }
 
-    private static AssignmentView assignment(int id, String title,
+    private static Assignment assignment(int id, String title,
             String date, boolean completed) {
-        return new AssignmentView(id, 1, title,
+        return new Assignment(id, 1, title,
                 date == null ? null : Date.valueOf(date), completed, "Course");
     }
 
-    private static List<Integer> ids(List<AssignmentView> assignments) {
-        return assignments.stream().map(AssignmentView::id).toList();
+    private static List<Integer> ids(List<Assignment> assignments) {
+        return assignments.stream().map(Assignment::getId).toList();
     }
 }

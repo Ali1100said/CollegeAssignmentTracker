@@ -40,6 +40,20 @@
             <version>1.6.2</version>
         </dependency>
 
+        <!-- Adaptive password hashing. -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
+        <!-- JSP Standard Tag Library for scriptlet-free views on Tomcat 9. -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jstl</artifactId>
+            <version>1.2</version>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -68,6 +82,34 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.4.0</version>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <webResources>
+                        <resource>
+                            <directory>src/main/java</directory>
+                            <targetPath>WEB-INF/source/main/java</targetPath>
+                            <filtering>false</filtering>
+                        </resource>
+                        <resource>
+                            <directory>src/test/java</directory>
+                            <targetPath>WEB-INF/source/test/java</targetPath>
+                            <filtering>false</filtering>
+                        </resource>
+                        <resource>
+                            <directory>${project.basedir}</directory>
+                            <targetPath>documentation</targetPath>
+                            <filtering>false</filtering>
+                            <includes>
+                                <include>database.sql</include>
+                                <include>DEPLOYMENT.md</include>
+                                <include>ARCHITECTURE.md</include>
+                                <include>SMTP_CONFIGURATION.md</include>
+                                <include>STAGE4_DEMONSTRATION_GUIDE.md</include>
+                                <include>STAGE4_VERIFICATION.md</include>
+                            </includes>
+                        </resource>
+                    </webResources>
+                </configuration>
             </plugin>
 
             <plugin>

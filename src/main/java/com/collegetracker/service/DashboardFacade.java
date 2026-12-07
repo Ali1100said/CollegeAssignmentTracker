@@ -4,11 +4,11 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.collegetracker.AssignmentDao;
-import com.collegetracker.AssignmentDao.AssignmentView;
 import com.collegetracker.CourseDao;
-import com.collegetracker.CourseDao.CourseView;
 import com.collegetracker.StudentDao;
-import com.collegetracker.StudentDao.Profile;
+import com.collegetracker.model.Assignment;
+import com.collegetracker.model.Course;
+import com.collegetracker.model.StudentProfile;
 import com.collegetracker.strategy.AssignmentSortingService;
 import com.collegetracker.strategy.AssignmentSortingService.SortResult;
 
@@ -37,13 +37,13 @@ public final class DashboardFacade {
 
     public DashboardData loadDashboard(int studentId, String requestedSort)
             throws SQLException {
-        Profile profile = studentDao.findProfile(studentId);
-        List<CourseView> courses = courseDao.findByStudent(studentId);
+        StudentProfile profile = studentDao.findProfile(studentId);
+        List<Course> courses = courseDao.findByStudent(studentId);
         SortResult sorted = sortingService.sort(
                 assignmentDao.findByStudent(studentId), requestedSort);
         return new DashboardData(profile, courses, sorted.assignments(), sorted.key());
     }
 
-    public record DashboardData(Profile profile, List<CourseView> courses,
-            List<AssignmentView> assignments, String sortKey) {}
+    public record DashboardData(StudentProfile profile, List<Course> courses,
+            List<Assignment> assignments, String sortKey) {}
 }

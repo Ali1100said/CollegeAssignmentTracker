@@ -7,14 +7,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.collegetracker.model.Course;
+
 public class CourseDao {
 
-    public record CourseView(int id, String name) {}
-
-    public List<CourseView> findByStudent(int studentId)
+    public List<Course> findByStudent(int studentId)
             throws SQLException {
 
-        List<CourseView> courses = new ArrayList<>();
+        List<Course> courses = new ArrayList<>();
 
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(
@@ -25,7 +25,7 @@ public class CourseDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    courses.add(new CourseView(
+                    courses.add(new Course(
                         rs.getInt("id"),
                         rs.getString("course_name")
                     ));

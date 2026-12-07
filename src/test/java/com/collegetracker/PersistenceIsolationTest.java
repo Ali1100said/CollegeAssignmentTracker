@@ -12,6 +12,8 @@ import javax.mail.MessagingException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.collegetracker.model.StudentProfile;
+
 class PersistenceIsolationTest {
     private static int studentOne;
     private static int studentTwo;
@@ -37,10 +39,12 @@ class PersistenceIsolationTest {
 
         // A fresh DAO/connection represents dashboard refresh or a later login.
         StudentDao reader = new StudentDao();
-        assertEquals(new StudentDao.Profile("Student One",
-            "one-updated@example.test"), reader.findProfile(studentOne));
-        assertEquals(new StudentDao.Profile("", "two@example.test"),
-            reader.findProfile(studentTwo));
+        StudentProfile first = reader.findProfile(studentOne);
+        StudentProfile second = reader.findProfile(studentTwo);
+        assertEquals("Student One", first.getFullName());
+        assertEquals("one-updated@example.test", first.getEmail());
+        assertEquals("", second.getFullName());
+        assertEquals("two@example.test", second.getEmail());
     }
 
     @Test
@@ -49,28 +53,28 @@ class PersistenceIsolationTest {
         AssignmentDao assignments = new AssignmentDao();
         courses.add(studentOne, "CST8288");
         courses.add(studentTwo, "CST8284");
-        int courseOne = courses.findByStudent(studentOne).get(0).id();
-        int courseTwo = courses.findByStudent(studentTwo).get(0).id();
+        int courseOne = courses.findByStudent(studentOne).get(0).getId();
+        int courseTwo = courses.findByStudent(studentTwo).get(0).getId();
 
         assertTrue(assignments.add(studentOne, courseOne, "Capstone", null));
         assertFalse(assignments.add(studentOne, courseTwo, "Cross-account", null));
-        int assignmentOne = assignments.findByStudent(studentOne).get(0).id();
+        int assignmentOne = assignments.findByStudent(studentOne).get(0).getId();
 
         assertFalse(assignments.setCompleted(studentTwo, assignmentOne, true));
         assertFalse(assignments.delete(studentTwo, assignmentOne));
         assertFalse(courses.update(studentTwo, courseOne, "Hijacked"));
         assertFalse(courses.delete(studentTwo, courseOne));
 
-        assertEquals("CST8288", courses.findByStudent(studentOne).get(0).name());
-        assertFalse(assignments.findByStudent(studentOne).get(0).completed());
+        assertEquals("CST8288", courses.findByStudent(studentOne).get(0).getName());
+        assertFalse(assignments.findByStudent(studentOne).get(0).isCompleted());
 
         assertTrue(courses.update(studentOne, courseOne, "CST8288 Capstone"));
         assertTrue(assignments.update(studentOne, assignmentOne, courseOne,
             "Stage 2", java.sql.Date.valueOf("2026-11-01")));
         assertTrue(assignments.setCompleted(studentOne, assignmentOne, true));
         assertEquals("Stage 2",
-            assignments.findByStudent(studentOne).get(0).title());
-        assertTrue(assignments.findByStudent(studentOne).get(0).completed());
+            assignments.findByStudent(studentOne).get(0).getTitle());
+        assertTrue(assignments.findByStudent(studentOne).get(0).isCompleted());
         assertTrue(assignments.delete(studentOne, assignmentOne));
         assertTrue(courses.delete(studentOne, courseOne));
         assertTrue(assignments.findByStudent(studentOne).isEmpty());
