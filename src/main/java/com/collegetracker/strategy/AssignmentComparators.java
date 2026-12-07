@@ -2,22 +2,22 @@ package com.collegetracker.strategy;
 
 import java.util.Comparator;
 
-import com.collegetracker.AssignmentDao.AssignmentView;
+import com.collegetracker.model.Assignment;
 
 final class AssignmentComparators {
     private AssignmentComparators() {}
 
-    static Comparator<AssignmentView> dueDate() {
-        return Comparator.comparing(AssignmentView::dueDate,
+    static Comparator<Assignment> dueDate() {
+        return Comparator.comparing(Assignment::getDueDate,
                 Comparator.nullsLast(Comparator.naturalOrder()));
     }
 
-    static Comparator<AssignmentView> title() {
-        return Comparator.comparing(AssignmentView::title,
+    static Comparator<Assignment> title() {
+        return Comparator.comparing(Assignment::getTitle,
                 String.CASE_INSENSITIVE_ORDER);
     }
 
-    static Comparator<AssignmentView> stableTieBreakers() {
-        return title().thenComparing(AssignmentView::id);
+    static Comparator<Assignment> stableTieBreakers() {
+        return title().thenComparing(Assignment::getId);
     }
 }

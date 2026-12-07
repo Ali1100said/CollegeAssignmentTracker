@@ -26,7 +26,8 @@ public class DashboardServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("studentId") == null) {
-            response.sendRedirect("index.jsp");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication required.");
             return;
         }
 

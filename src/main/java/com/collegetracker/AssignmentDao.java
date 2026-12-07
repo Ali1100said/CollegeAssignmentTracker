@@ -8,20 +8,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.collegetracker.model.Assignment;
+
 public class AssignmentDao {
 
-    public record AssignmentView(
-            int id,
-            int courseId,
-            String title,
-            Date dueDate,
-            boolean completed,
-            String courseName) {}
-
-    public List<AssignmentView> findByStudent(int studentId)
+    public List<Assignment> findByStudent(int studentId)
             throws SQLException {
 
-        List<AssignmentView> assignments = new ArrayList<>();
+        List<Assignment> assignments = new ArrayList<>();
 
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(
@@ -36,7 +30,7 @@ public class AssignmentDao {
 
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
-                    assignments.add(new AssignmentView(
+                    assignments.add(new Assignment(
                         rs.getInt("id"),
                         rs.getInt("course_id"),
                         rs.getString("title"),

@@ -28,7 +28,7 @@ class DashboardFacadeTest {
 
         CourseDao courses = new CourseDao();
         courses.add(studentId, "Architecture");
-        int courseId = courses.findByStudent(studentId).get(0).id();
+        int courseId = courses.findByStudent(studentId).get(0).getId();
 
         AssignmentDao assignments = new AssignmentDao();
         assignments.add(studentId, courseId, "Zulu", null);
@@ -36,10 +36,10 @@ class DashboardFacadeTest {
 
         var data = new DashboardFacade().loadDashboard(studentId, "title");
 
-        assertEquals("Facade Student", data.profile().fullName());
-        assertEquals("Architecture", data.courses().get(0).name());
+        assertEquals("Facade Student", data.profile().getFullName());
+        assertEquals("Architecture", data.courses().get(0).getName());
         assertEquals("title", data.sortKey());
-        assertEquals("Alpha", data.assignments().get(0).title());
-        assertEquals("Zulu", data.assignments().get(1).title());
+        assertEquals("Alpha", data.assignments().get(0).getTitle());
+        assertEquals("Zulu", data.assignments().get(1).getTitle());
     }
 }

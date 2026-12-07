@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.collegetracker.AssignmentDao.AssignmentView;
+import com.collegetracker.model.Assignment;
 
 /** Context that selects and executes an assignment sorting strategy. */
 public final class AssignmentSortingService {
@@ -25,7 +25,7 @@ public final class AssignmentSortingService {
         this.strategies = Map.copyOf(byKey);
     }
 
-    public SortResult sort(List<AssignmentView> assignments, String requestedKey) {
+    public SortResult sort(List<Assignment> assignments, String requestedKey) {
         String normalizedKey = requestedKey == null || requestedKey.isBlank()
                 ? DEFAULT_SORT : requestedKey;
         AssignmentSortStrategy strategy = strategies.getOrDefault(
@@ -36,5 +36,5 @@ public final class AssignmentSortingService {
         return new SortResult(strategy.key(), strategy.sort(assignments));
     }
 
-    public record SortResult(String key, List<AssignmentView> assignments) {}
+    public record SortResult(String key, List<Assignment> assignments) {}
 }

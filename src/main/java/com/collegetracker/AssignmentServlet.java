@@ -2,7 +2,6 @@ package com.collegetracker;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.sql.Date;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -11,10 +10,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.collegetracker.service.AssignmentService;
+
 @WebServlet("/assignments")
 public class AssignmentServlet extends HttpServlet {
 
-    private final AssignmentDao assignmentDao = new AssignmentDao();
+    private final AssignmentService assignmentService = new AssignmentService();
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -25,7 +26,8 @@ public class AssignmentServlet extends HttpServlet {
 
         if (session == null ||
             session.getAttribute("studentId") == null) {
-            response.sendRedirect("index.jsp");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication required.");
             return;
         }
 
@@ -42,13 +44,7 @@ public class AssignmentServlet extends HttpServlet {
                 String title = request.getParameter("title");
                 String dueDate = request.getParameter("dueDate");
 
-                if (!validTitle(title)) {
-                    response.sendError(400, "Invalid assignment title.");
-                    return;
-                }
-
-                if (!assignmentDao.add(studentId, courseId, title.trim(),
-                        parseDueDate(dueDate))) {
+                if (!assignmentService.add(studentId, courseId, title, dueDate)) {
                     response.sendError(403, "Course not found.");
                     return;
                 }
@@ -62,13 +58,8 @@ public class AssignmentServlet extends HttpServlet {
                 String title = request.getParameter("title");
                 String dueDate = request.getParameter("dueDate");
 
-                if (!validTitle(title)) {
-                    response.sendError(400, "Invalid assignment title.");
-                    return;
-                }
-
-                if (!assignmentDao.update(studentId, assignmentId, courseId,
-                        title.trim(), parseDueDate(dueDate))) {
+                if (!assignmentService.update(studentId, assignmentId, courseId,
+                        title, dueDate)) {
                     response.sendError(403, "Assignment or course not found.");
                     return;
                 }
@@ -79,7 +70,7 @@ public class AssignmentServlet extends HttpServlet {
                 int assignmentId = Integer.parseInt(
                     request.getParameter("assignmentId"));
 
-                if (!assignmentDao.setCompleted(studentId, assignmentId,
+                if (!assignmentService.setCompleted(studentId, assignmentId,
                         "complete".equals(action))) {
                     response.sendError(403, "Assignment not found.");
                     return;
@@ -90,7 +81,7 @@ public class AssignmentServlet extends HttpServlet {
                 int assignmentId = Integer.parseInt(
                     request.getParameter("assignmentId"));
 
-                if (!assignmentDao.delete(studentId, assignmentId)) {
+                if (!assignmentService.delete(studentId, assignmentId)) {
                     response.sendError(403, "Assignment not found.");
                     return;
                 }
@@ -109,14 +100,4 @@ public class AssignmentServlet extends HttpServlet {
         }
     }
 
-    private boolean validTitle(String title) {
-        return title != null
-                && !title.isBlank()
-                && title.length() <= 200;
-    }
-
-    private Date parseDueDate(String dueDate) {
-        return dueDate == null || dueDate.isBlank()
-            ? null : Date.valueOf(dueDate);
-    }
 }

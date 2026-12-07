@@ -10,10 +10,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.collegetracker.service.ProfileService;
+
 @WebServlet("/profile")
 public class ProfileServlet extends HttpServlet {
 
-    private final StudentDao studentDao = new StudentDao();
+    private final ProfileService profileService = new ProfileService();
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -23,26 +25,20 @@ public class ProfileServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
 
         if (session == null || session.getAttribute("studentId") == null) {
-            response.sendRedirect("index.jsp");
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED,
+                    "Authentication required.");
             return;
         }
 
         String fullName = request.getParameter("fullName");
         String email = request.getParameter("email");
 
-        if (fullName == null || fullName.isBlank()
-                || email == null || email.isBlank()) {
-            response.sendError(400, "Name and email are required.");
-            return;
-        }
-
         int studentId = (Integer) session.getAttribute("studentId");
 
         try {
             DatabaseSetup.initialize();
 
-            boolean updated = studentDao.updateProfile(
-                studentId, fullName.trim(), email.trim().toLowerCase());
+            boolean updated = profileService.update(studentId, fullName, email);
             if (!updated) {
                 response.sendError(404, "Profile not found.");
                 return;
@@ -50,6 +46,8 @@ public class ProfileServlet extends HttpServlet {
 
             response.sendRedirect("dashboard?profile=updated");
 
+        } catch (IllegalArgumentException e) {
+            response.sendError(400, e.getMessage());
         } catch (SQLException e) {
             throw new ServletException("Unable to update profile.", e);
         }
